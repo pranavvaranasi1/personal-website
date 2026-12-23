@@ -3,7 +3,13 @@ export interface Article {
   title: string
   subtitle: string
   date: string
-  publication: 'Personal' | 'Deloitte'
+  publication: 'Personal' | 'Deloitte' | 'Kellogg AI Club'
+  /** Defaults to 'article'. 'pdf' renders a page gallery instead of an essay. */
+  kind?: 'article' | 'pdf'
+  /** For kind 'pdf': page images (in order), the PDF itself, and the card cover image. */
+  pages?: string[]
+  pdfUrl?: string
+  cover?: string
   url: string
   readMin: number
   body: string
@@ -14,7 +20,21 @@ export interface Article {
 }
 
 export const articles: Article[] = [
-  /* ---------- 2026 ---------- */
+  /* ---------- Infographics ---------- */
+  {
+    slug: 'kellogg-golf-club-merch-agent',
+    kind: 'pdf',
+    title: 'I Let an AI Run Collections for My Golf Club',
+    subtitle: 'With Matt Rigolizzo of the Kellogg Golf Club: 75+ merch orders, about $10K in invoices, and an AI that reads them, asks for payment and ticks off who has paid. Built in two hours.',
+    date: '2026-11-12',
+    publication: 'Kellogg AI Club',
+    url: 'https://www.linkedin.com/feed/update/urn:li:activity:7526709668287655937/',
+    pdfUrl: '/writing/golf-agent/golf-agent-infographic.pdf',
+    pages: Array.from({ length: 9 }, (_, i) => `/writing/golf-agent/page-${i + 1}.jpg`),
+    coAuthors: ['Matt Rigolizzo'],
+    readMin: 1,
+    body: '',
+  },
   {
     slug: 'where-does-ai-belong-in-mental-health',
     title: 'Where Does AI Belong in Mental Health?',
