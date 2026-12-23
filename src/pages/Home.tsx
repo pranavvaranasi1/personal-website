@@ -26,7 +26,7 @@ export function Home() {
 
 const TWIN_LINES = [
   "Hi. I'm the one that doesn't need sleep.",
-  'Ask me about Google. Or the temple. Both are fair.',
+  "Ask me about Google. Or Deloitte. Or Don't Look Up.",
   "He wrote my system prompt. I'm still deciding how I feel about it.",
   'The real one is on the left. He has strong opinions about pickleball.',
 ]
