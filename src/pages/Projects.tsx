@@ -1,7 +1,15 @@
 import { motion, useScroll, useTransform, useMotionValueEvent, useReducedMotion, AnimatePresence } from 'framer-motion'
-import { useRef, useState, useEffect } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { projects } from '../data/projects'
 import { Reveal, RevealHeading } from '../components/Reveal'
+import { Garage, type BayKey } from '../components/Garage'
+import { PageGallery } from '../components/PageGallery'
+import replitMark from '../assets/replit.svg'
+import willieTeam from '../assets/willie-team.webp'
+import willieWho from '../assets/willie-who.webp'
+import willieIntro from '../assets/willie-intro.webp'
+import willieUiPlayback from '../assets/willie-ui-playback.webp'
+import willieUiChat from '../assets/willie-ui-chat.webp'
 import medicastSxsw1 from '../assets/medicast-sxsw-1.jpg'
 import medicastSxsw2 from '../assets/medicast-sxsw-2.jpg'
 import variantPitch from '../assets/variant-labs-pitch.jpg'
@@ -10,28 +18,79 @@ import actorStill2 from '../assets/actor-still-2.jpg'
 import actorStill3 from '../assets/actor-still-3.jpg'
 import actorStill4 from '../assets/actor-still-4.jpg'
 
+/** Scroll container of the open reader, so scroll-linked effects follow the overlay instead of the page. */
+const ReaderScroll = createContext<RefObject<HTMLElement | null> | null>(null)
+
+function useSectionScroll(target: RefObject<HTMLElement | null>) {
+  const container = useContext(ReaderScroll)
+  return useScroll({ target, container: container ?? undefined, offset: ['start end', 'end start'] })
+}
+
+const READERS: Record<BayKey, () => React.ReactNode> = {
+  willie: () => <WillieSection />,
+  switchboard: () => <SwitchboardSection />,
+  'variant-labs': () => <VariantLabsSection />,
+  medicast: () => <MedicastSection />,
+  adapt: () => <AdaptSection />,
+  acting: () => <ActingSection />,
+}
+
 export function Projects() {
+  const [open, setOpen] = useState<BayKey | null>(null)
+  const [root, setRoot] = useState<HTMLDivElement | null>(null)
+  const rootRef = useMemo<RefObject<HTMLElement | null>>(() => ({ current: root }), [root])
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
+  }, [open])
+
   return (
     <>
       <Header />
-      <VariantLabsSection />
-      <AdaptSection />
-      <MedicastSection />
-      <ActingSection />
+      <section className="gutter pb-24">
+        <Reveal>
+          <Garage onOpen={setOpen} />
+        </Reveal>
+      </section>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            key="reader"
+            ref={setRoot}
+            className="fixed inset-0 z-50 overflow-y-auto bg-ink"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            <div className="gutter pt-6 sticky top-0 z-10 pb-3 bg-gradient-to-b from-ink via-ink/90 to-transparent">
+              <button
+                onClick={() => setOpen(null)}
+                className="text-[11px] uppercase tracking-[0.2em] text-bone-faint hover:text-bone transition"
+              >
+                ← Back to the garage · Esc
+              </button>
+            </div>
+            {root && <ReaderScroll.Provider value={rootRef}>{READERS[open]()}</ReaderScroll.Provider>}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   )
 }
 
-const PROJECT_CATEGORIES = [
-  { label: 'Techbio', target: 'project-variant-labs' },
-  { label: 'Fitness', target: 'project-adapt' },
-  { label: 'Acting', target: 'project-acting' },
-  { label: 'Healthcare', target: 'project-medicast' },
-]
-
 function Header() {
   return (
-    <section className="gutter pt-10 md:pt-16 pb-16">
+    <section className="gutter pt-10 md:pt-16 pb-10">
       <Reveal>
         <div className="text-[12px] uppercase tracking-[0.24em] text-bone-faint">Projects</div>
       </Reveal>
@@ -40,24 +99,170 @@ function Header() {
           What I've <span style={{ color: 'var(--color-ember)' }}>built.</span>
         </h1>
       </Reveal>
-      <Reveal delay={0.25}>
-        <div className="mt-8 flex flex-wrap gap-2">
-          {PROJECT_CATEGORIES.map((c) => (
-            <button
-              key={c.target}
-              type="button"
-              onClick={() => {
-                const el = document.getElementById(c.target)
-                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-              }}
-              className="group text-[12px] uppercase tracking-[0.2em] text-bone-mute border border-ink-3 hover:border-ember hover:text-ember transition-colors px-3.5 py-1.5 rounded-full"
-            >
-              {c.label}
-              <span className="ml-2 opacity-50 group-hover:opacity-100 transition-opacity">→</span>
-            </button>
-          ))}
+    </section>
+  )
+}
+
+/* ---------- W.I.L.L.I.E. — Replit hackathon winner ---------- */
+const VIOLET = 'oklch(0.72 0.14 300)'
+
+function WillieSection() {
+  return (
+    <section className="gutter pt-6 pb-24 md:pb-32">
+      <Reveal>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-4 text-[12px] uppercase tracking-[0.2em] text-bone-faint">
+          <span>Northwestern Formula Racing</span>
+          <span className="inline-flex items-center gap-2" style={{ color: VIOLET }}>
+            <img src={replitMark} alt="" className="w-4 h-4" />
+            Replit hackathon · 1st place
+          </span>
         </div>
       </Reveal>
+      <RevealHeading delay={0.05}>
+        <h2 className="font-display text-6xl md:text-[120px] leading-[0.92] tracking-tight">W.I.L.L.I.E.</h2>
+      </RevealHeading>
+      <Reveal delay={0.15}>
+        <p className="mt-5 font-display text-[24px] md:text-[28px] leading-[1.25] text-bone-mute max-w-[34ch] text-balance">
+          Wildcat Intelligence for Lap Data, Logistics, Insights, and Efficiency.
+        </p>
+      </Reveal>
+
+      <div className="mt-14 grid md:grid-cols-12 gap-8 md:gap-12 items-center">
+        <Reveal className="md:col-span-5">
+          <figure className="overflow-hidden rounded-lg bg-ink-2 border border-ink-3">
+            <img src={willieTeam} alt="The W.I.L.L.I.E. team holding the Replit hackathon helmet" className="w-full h-auto block" loading="lazy" />
+          </figure>
+        </Reveal>
+        <div className="md:col-span-7">
+          <Reveal delay={0.1}>
+            <p className="text-[12px] uppercase tracking-[0.2em] text-bone-faint">Who we built this for</p>
+            <p className="mt-2 font-display text-[28px] md:text-[36px] leading-[1.15] tracking-tight">
+              The race engineer, the operations manager, and the driver.
+            </p>
+          </Reveal>
+          <div className="mt-8 grid sm:grid-cols-2 gap-4">
+            {[
+              ['01', 'Why was my lap so slow?', 'A pile of data from the car and no idea what to do with it.'],
+              ['02', 'No place to track orders', '100 students placing orders, and a messy Google Sheet to track a $100K budget.'],
+            ].map(([n, t, d], i) => (
+              <Reveal key={n} delay={0.2 + i * 0.1}>
+                <div className="h-full rounded-lg border border-ink-3 bg-ink-2 p-5">
+                  <div className="font-mono text-[12px] tracking-[0.2em]" style={{ color: VIOLET }}>{n}</div>
+                  <h3 className="mt-2 font-display text-[22px] leading-tight">{t}</h3>
+                  <p className="mt-2 text-[15px] leading-[1.6] text-bone-mute">{d}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-20 md:mt-28">
+        <Reveal>
+          <p className="text-[12px] uppercase tracking-[0.2em] text-bone-faint">The AI agent race director</p>
+        </Reveal>
+        <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-px bg-ink-3 rounded-lg overflow-hidden border border-ink-3">
+          {[
+            ['Analyze', 'Reads car sensor data and finds what matters.'],
+            ['Visualize', 'Builds interactive data visualizations.'],
+            ['Budget', 'Manages the budget for all supplies.'],
+            ['Procure', 'Tracks every supply order.'],
+          ].map(([t, d], i) => (
+            <Reveal key={t} delay={i * 0.08} className="bg-ink-2">
+              <div className="p-5 md:p-6 h-full">
+                <h3 className="font-display text-[26px] italic" style={{ color: VIOLET }}>{t}</h3>
+                <p className="mt-2 text-[15px] leading-[1.6] text-bone-mute">{d}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-20 md:mt-28 space-y-10">
+        {[
+          [willieUiPlayback, 'Race Analysis · lap-by-lap playback with findings it surfaced from the run.'],
+          [willieUiChat, 'Ask the Race Director a question and get an answer computed from that run.'],
+        ].map(([src, cap], i) => (
+          <Reveal key={src} delay={0.05 * i}>
+            <figure>
+              <div className="overflow-hidden rounded-lg border border-ink-3 bg-ink-2 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]">
+                <img src={src} alt={cap} className="w-full h-auto block" loading="lazy" />
+              </div>
+              <figcaption className="mt-3 text-[14px] text-bone-faint">{cap}</figcaption>
+            </figure>
+          </Reveal>
+        ))}
+      </div>
+
+      <Reveal delay={0.1}>
+        <div className="mt-20 md:mt-28 grid sm:grid-cols-2 gap-4">
+          <img src={willieWho} alt="Pitch deck slide: who we built this for" className="w-full h-auto rounded-lg border border-ink-3" loading="lazy" />
+          <img src={willieIntro} alt="Pitch deck slide: introducing W.I.L.L.I.E." className="w-full h-auto rounded-lg border border-ink-3" loading="lazy" />
+        </div>
+        <p className="mt-3 text-[14px] text-bone-faint">From the pitch deck.</p>
+      </Reveal>
+    </section>
+  )
+}
+
+/* ---------- Switchboard — Per Scholas capstone ---------- */
+// Page 8 is the blank "Appendix" divider slide, left out on purpose.
+const SB_PAGES = Array.from({ length: 21 }, (_, i) => i + 1)
+  .filter((n) => n !== 8)
+  .map((n) => `/projects/switchboard/page-${n}.jpg`)
+const LIME = 'oklch(0.93 0.17 120)'
+
+function SwitchboardSection() {
+  return (
+    <section className="gutter pt-6 pb-24 md:pb-32">
+      <Reveal>
+        <p className="mb-4 text-[12px] uppercase tracking-[0.2em] text-bone-faint">
+          Per Scholas × Kellogg capstone · December 2026
+        </p>
+      </Reveal>
+      <RevealHeading delay={0.05}>
+        <h2 className="font-display text-6xl md:text-[120px] leading-[0.92] tracking-tight">Switchboard.</h2>
+      </RevealHeading>
+      <Reveal delay={0.15}>
+        <p className="mt-5 font-display text-[24px] md:text-[28px] leading-[1.25] text-bone-mute max-w-[34ch] text-balance">
+          One launcher that turns every AI step into evidence.
+        </p>
+      </Reveal>
+
+      <Reveal delay={0.2}>
+        <div className="mt-12 max-w-5xl">
+          <div className="overflow-hidden rounded-lg border border-ink-3 bg-black">
+            <video
+              src="/projects/switchboard/demo.mp4"
+              controls
+              playsInline
+              preload="metadata"
+              className="w-full h-auto block aspect-video"
+            />
+          </div>
+        </div>
+      </Reveal>
+
+      <Reveal delay={0.1}>
+        <div className="mt-16 max-w-[60ch]">
+          <p className="text-[12px] uppercase tracking-[0.2em]" style={{ color: LIME }}>The problem</p>
+          <p className="mt-2 font-display text-[24px] md:text-[30px] leading-[1.2] tracking-tight">
+            Leaders can't place any of nine AI assistants, because the Google Admin Console sees accounts, not assistants.
+          </p>
+          <p className="mt-4 text-[16px] leading-[1.7] text-bone-mute">
+            No usage per Gem, no view of conversations, and no record of which steps finished. So nobody can decide which assistants to promote, scale, repair or retire.
+          </p>
+        </div>
+      </Reveal>
+
+      <div className="mt-16 max-w-6xl">
+        <PageGallery
+          pages={SB_PAGES}
+          title="Switchboard final presentation"
+          cols="grid-cols-2 md:grid-cols-3"
+          hideBar
+        />
+      </div>
     </section>
   )
 }
@@ -67,7 +272,7 @@ function Header() {
 function VariantLabsSection() {
   const p = projects[0]
   const ref = useRef<HTMLDivElement>(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const { scrollYProgress } = useSectionScroll(ref)
   const [phase, setPhase] = useState(0)
   useMotionValueEvent(scrollYProgress, 'change', (v) => setPhase(v * Math.PI * 6))
 
@@ -77,7 +282,6 @@ function VariantLabsSection() {
         <div className="md:col-span-7 md:order-1 order-2">
           <Reveal>
             <div className="flex items-baseline gap-4 mb-3">
-              <span className="font-mono text-[12px] tracking-[0.2em] text-bone-faint">01</span>
               <span className="text-[12px] uppercase tracking-[0.2em] text-bone-faint">{p.role}</span>
             </div>
           </Reveal>
@@ -186,7 +390,7 @@ function ProteinHelix({ phase = 0 }: { phase?: number }) {
 function AdaptSection() {
   const p = projects[1]
   const ref = useRef<HTMLDivElement>(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const { scrollYProgress } = useSectionScroll(ref)
 
   // Dampen the parallax tilt on phones so the phone mockup doesn't rotate
   // past its container on narrow screens.
@@ -222,7 +426,6 @@ function AdaptSection() {
         <div className="md:col-span-6 md:col-start-7">
           <Reveal>
             <div className="flex items-baseline gap-4 mb-3">
-              <span className="font-mono text-[12px] tracking-[0.2em] text-bone-faint">02</span>
               <span className="text-[12px] uppercase tracking-[0.2em] text-bone-faint">{p.role}</span>
             </div>
           </Reveal>
@@ -375,13 +578,12 @@ function PhoneMock() {
 function MedicastSection() {
   const p = projects[2]
   const ref = useRef<HTMLDivElement>(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const { scrollYProgress } = useSectionScroll(ref)
 
   return (
     <section ref={ref} id="project-medicast" className="gutter py-32 md:py-40 border-t border-ink-3 relative overflow-hidden scroll-mt-8">
       <Reveal>
         <div className="flex items-baseline gap-4 mb-3">
-          <span className="font-mono text-[12px] tracking-[0.2em] text-bone-faint">03</span>
           <span className="text-[12px] uppercase tracking-[0.2em] text-bone-faint">{p.role}</span>
         </div>
       </Reveal>
@@ -423,7 +625,7 @@ function MedicastWinSpread() {
       <Reveal>
         <div className="flex items-baseline justify-between mb-4">
           <span className="font-mono text-[12px] tracking-[0.22em]" style={{ color: 'var(--color-ember)' }}>
-            ★ AUSTIN · SXSW · WINNERS
+            ★ 1ST PLACE · AUSTIN · SXSW
           </span>
           <span className="font-mono text-[12px] tracking-[0.22em] text-bone-faint">
             META LLAMA HACKATHON
@@ -506,7 +708,7 @@ function ActingSection() {
     <section id="project-acting" className="gutter py-32 md:py-40 border-t border-ink-3 relative overflow-hidden scroll-mt-8">
       <Reveal>
         <div className="flex items-baseline gap-4 mb-3">
-          <span className="font-mono text-[12px] tracking-[0.2em] text-bone-faint">04 · 2021 to 2022</span>
+          <span className="font-mono text-[12px] tracking-[0.2em] text-bone-faint">2021 to 2022</span>
           <span className="text-[12px] uppercase tracking-[0.2em] text-bone-faint">Background actor</span>
         </div>
       </Reveal>

@@ -22,6 +22,17 @@ const SUGGESTIONS = [
 
 const STORAGE_KEY = 'pranav-character'
 
+/** Anonymous id for this browser tab's visit, so a conversation's messages can be grouped. */
+function sessionId(): string {
+  const k = 'ask-sid'
+  let v = window.sessionStorage.getItem(k)
+  if (!v) {
+    v = crypto.randomUUID().slice(0, 8)
+    window.sessionStorage.setItem(k, v)
+  }
+  return v
+}
+
 export function Ask() {
   const [character, setCharacter] = useState<CharacterId | null>(null)
   const [messages, setMessages] = useState<Msg[]>([])
@@ -62,6 +73,7 @@ export function Ask() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          sid: sessionId(),
           messages: [...messages, user].map((m) => ({
             role: m.role === 'user' ? 'user' : 'assistant',
             content: m.text,
@@ -112,7 +124,7 @@ export function Ask() {
 
   return (
     <>
-      <header className="gutter pt-10 md:pt-16 pb-10">
+      <header className="gutter pt-10 md:pt-16 pb-8">
         <Reveal>
           <div className="text-[11px] uppercase tracking-[0.24em] text-bone-faint">Ask Pranav · A digital twin</div>
         </Reveal>
@@ -120,12 +132,6 @@ export function Ask() {
           <h1 className="mt-4 font-display text-5xl md:text-8xl tracking-tight max-w-[16ch] text-balance leading-[0.96]">
             Talk to me at the <span style={{ color: 'var(--color-ember)' }}>coffee shop.</span>
           </h1>
-        </Reveal>
-        <Reveal delay={0.2}>
-          <p className="mt-6 max-w-[80ch] text-bone-mute text-[17px] leading-[1.7]">
-            <span className="block whitespace-nowrap">This is Claude running a system prompt I wrote.</span>
-            <span className="block">Pick a character and ask anything.</span>
-          </p>
         </Reveal>
       </header>
 

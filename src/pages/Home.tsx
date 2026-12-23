@@ -140,7 +140,7 @@ function Hero() {
             <span aria-hidden>{twin.shown}</span>
           </p>
           <Link to="/ask" className="mt-3 inline-block text-[14px] text-bone-mute hover:text-ember transition-colors">
-            It's Claude running a prompt I wrote. Talk to it →
+            Talk to me →
           </Link>
         </div>
       </div>

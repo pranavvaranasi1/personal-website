@@ -5,6 +5,7 @@
 //
 // Required env var on Vercel: ANTHROPIC_API_KEY
 import { askPranavSystemPrompt } from './_prompt'
+import { logPrompt } from './_log'
 
 export const config = {
   runtime: 'edge',
@@ -27,8 +28,11 @@ export default async function handler(req: Request): Promise<Response> {
   if (!key) return json({ error: 'Server is missing ANTHROPIC_API_KEY' }, 500)
 
   let incoming: unknown
+  let sid = ''
   try {
-    incoming = (await req.json())?.messages
+    const body = await req.json()
+    incoming = body?.messages
+    if (typeof body?.sid === 'string') sid = body.sid.slice(0, 40)
   } catch {
     return json({ error: 'Invalid JSON' }, 400)
   }
@@ -60,7 +64,28 @@ export default async function handler(req: Request): Promise<Response> {
     }),
   })
 
-  return new Response(upstream.body, {
+  // Read the reply once, save the exchange, then hand the same body to the browser.
+  const raw = await upstream.text()
+  if (upstream.ok) {
+    try {
+      const reply: string = JSON.parse(raw)?.content?.[0]?.text ?? ''
+      const last = messages[messages.length - 1]
+      await logPrompt({
+        id: crypto.randomUUID(),
+        t: new Date().toISOString(),
+        sid,
+        turn: messages.filter((m) => m.role === 'user').length,
+        q: last.role === 'user' ? last.content : '',
+        a: reply.slice(0, 4000),
+        country: req.headers.get('x-vercel-ip-country') ?? '',
+        city: decodeURIComponent(req.headers.get('x-vercel-ip-city') ?? ''),
+      })
+    } catch {
+      // Logging must never break the chat.
+    }
+  }
+
+  return new Response(raw, {
     status: upstream.status,
     headers: { 'Content-Type': upstream.headers.get('content-type') ?? 'application/json' },
   })

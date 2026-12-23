@@ -1,15 +1,29 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { articles, type Article } from '../data/articles'
 import { Reveal } from '../components/Reveal'
+import { Cover } from '../components/WritingCovers'
+import { PageGallery } from '../components/PageGallery'
 
 export function Writing() {
-  const [open, setOpen] = useState<string | null>(null)
-  const sorted = [...articles].sort((a, b) => b.date.localeCompare(a.date))
+  const [open, setOpen] = useState<Article | null>(null)
+  const sorted = useMemo(() => [...articles].sort((a, b) => b.date.localeCompare(a.date)), [])
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
+  }, [open])
 
   return (
     <>
-      <header className="gutter pt-10 md:pt-16 pb-16">
+      <header className="gutter pt-10 md:pt-16 pb-10">
         <Reveal>
           <div className="text-[11px] uppercase tracking-[0.24em] text-bone-faint">Writing</div>
         </Reveal>
@@ -18,76 +32,99 @@ export function Writing() {
             What I think about <span style={{ color: 'var(--color-ember)' }}>AI</span> and us.
           </h1>
         </Reveal>
-        <Reveal delay={0.2}>
-          <p className="mt-6 max-w-[58ch] text-bone-mute text-[17px] leading-[1.7]">
-            Click any title to open the full essay inline. Some of these were written for Deloitte's <a className="underline decoration-ember underline-offset-4 hover:decoration-bone transition" href="https://nextfutures.substack.com" target="_blank" rel="noreferrer">Next Futures</a>. The rest are mine, on <a className="underline decoration-ember underline-offset-4 hover:decoration-bone transition" href="https://pranavvaranasi.substack.com" target="_blank" rel="noreferrer">Substack</a>.
-          </p>
-        </Reveal>
       </header>
 
       <section className="gutter pb-24">
-        <ul className="border-t border-ink-3">
+        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
           {sorted.map((a, i) => (
-            <li key={a.slug} className="border-b border-ink-3">
-              <Reveal delay={i * 0.04}>
-                <ArticleRow article={a} open={open === a.slug} onToggle={() => setOpen(open === a.slug ? null : a.slug)} />
+            <li key={a.slug}>
+              <Reveal delay={(i % 3) * 0.06} className="h-full">
+                <Card article={a} onOpen={() => setOpen(a)} />
               </Reveal>
             </li>
           ))}
         </ul>
       </section>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            key="overlay"
+            className="fixed inset-0 z-50 overflow-y-auto bg-ink/95 backdrop-blur-md"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            onClick={() => setOpen(null)}
+          >
+            <motion.div
+              className="gutter pt-8 pb-10 min-h-full"
+              initial={{ y: 40, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 20, opacity: 0 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className={open.kind === 'pdf' ? 'max-w-5xl mx-auto' : 'max-w-[68ch] mx-auto'}>
+                <button
+                  onClick={() => setOpen(null)}
+                  className="text-[11px] uppercase tracking-[0.2em] text-bone-faint hover:text-bone transition"
+                >
+                  ← Back · Esc
+                </button>
+                {open.kind !== 'pdf' && (
+                  <div className="mt-8 aspect-[5/2] rounded-xl overflow-hidden border border-ink-3">
+                    <Cover slug={open.slug} />
+                  </div>
+                )}
+                <h2 className="mt-8 font-display text-4xl md:text-6xl tracking-tight leading-[1.02] text-balance">{open.title}</h2>
+                <p className="mt-4 text-[16px] text-bone-mute leading-[1.6]">{open.subtitle}</p>
+              </div>
+              <Reader article={open} />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   )
 }
 
-function ArticleRow({ article, open, onToggle }: { article: Article; open: boolean; onToggle: () => void }) {
+function Card({ article, onOpen }: { article: Article; onOpen: () => void }) {
   return (
-    <article className="">
-      <button
-        onClick={onToggle}
-        className="group w-full text-left py-7 md:py-9 grid md:grid-cols-12 gap-4 md:gap-8 items-baseline"
-      >
-        <div className="md:col-span-9">
-          <h2
-            className={[
-              'font-display text-[28px] md:text-[40px] leading-[1.05] tracking-tight transition-colors duration-300',
-              open ? 'text-ember' : 'group-hover:text-ember',
-            ].join(' ')}
-          >
-            {article.title}
-          </h2>
-          <p className="mt-2 text-[15px] text-bone-mute max-w-[60ch] leading-[1.55]">{article.subtitle}</p>
+    <button
+      onClick={onOpen}
+      className="group relative w-full h-full text-left rounded-xl overflow-hidden border border-ink-3 bg-ink-2 transition duration-500 hover:-translate-y-1 hover:border-ember-low flex flex-col"
+      style={{ ['--tw-shadow' as string]: 'none' }}
+    >
+      <div className="relative overflow-hidden aspect-[16/9]">
+        <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-110">
+          {article.cover ? <img src={article.cover} alt="" loading="lazy" className="w-full h-full object-cover object-top" /> : <Cover slug={article.slug} />}
         </div>
-        <div className="md:col-span-2 flex md:flex-col items-baseline md:items-start gap-3 md:gap-1 text-[11px] uppercase tracking-[0.18em] text-bone-faint">
-          <span>{article.publication}</span>
-          <span>{article.readMin} min read</span>
-        </div>
-        <div className="md:col-span-1 md:text-right">
-          <span className={['inline-block transition-transform duration-500', open ? 'rotate-45' : 'rotate-0'].join(' ')}>
-            <span className="text-2xl text-bone-mute group-hover:text-bone">+</span>
-          </span>
-        </div>
-      </button>
+      </div>
+      <div className="p-5 md:p-6 flex-1">
+        <h2 className="font-display tracking-tight leading-[1.08] transition-colors duration-300 group-hover:text-ember text-[24px] md:text-[26px]">
+          {article.title}
+        </h2>
+      </div>
+    </button>
+  )
+}
 
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            key="reader"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            style={{ overflow: 'hidden' }}
-          >
-            <Reader article={article} />
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </article>
+function Gallery({ article }: { article: Article }) {
+  return (
+    <div className="max-w-5xl mx-auto pt-8 pb-16">
+      <PageGallery
+        pages={article.pages ?? []}
+        title={article.title}
+        pdfUrl={article.pdfUrl}
+        link={{ href: article.url, label: 'LinkedIn post' }}
+      />
+    </div>
   )
 }
 
 function Reader({ article }: { article: Article }) {
+  if (article.kind === 'pdf' && article.pages) return <Gallery article={article} />
   // Render markdown-ish body. Supports ## headings, > pull quotes, *italic*, **bold**.
   const blocks = article.body.split('\n\n')
   return (
@@ -134,7 +171,7 @@ function Reader({ article }: { article: Article }) {
           </p>
         )}
         <div className="mt-8 pt-6 border-t border-ink-3 flex flex-wrap items-center justify-between gap-3 text-[11px] uppercase tracking-[0.18em] text-bone-faint" style={{ fontFamily: 'var(--font-sans)' }}>
-          <span>{article.publication}</span>
+          <span />
           <a href={article.url} target="_blank" rel="noreferrer" className="hover:text-bone transition">Original on Substack →</a>
         </div>
       </div>

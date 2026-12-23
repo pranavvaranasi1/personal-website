@@ -11,6 +11,7 @@ import { Writing } from './pages/Writing'
 import { Travel } from './pages/Travel'
 import { Ask } from './pages/Ask'
 import { Books } from './pages/Books'
+import { Prompts } from './pages/Prompts'
 import { MachineView } from './modes/MachineView'
 
 function ModeAwareApp() {
@@ -37,6 +38,7 @@ function ModeAwareApp() {
         <Route path="/books" element={<Books />} />
         <Route path="/travel" element={<Travel />} />
         <Route path="/ask" element={<Ask />} />
+        <Route path="/admin/prompts" element={<Prompts />} />
       </Routes>
       <Footer />
       <AskPill />

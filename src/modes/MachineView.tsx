@@ -82,18 +82,29 @@ export function MachineView() {
             <div className="italic text-[13px] mb-1">{p.tagline}</div>
             <p className="text-[13px] leading-[1.7] opacity-80">{p.description}</p>
             <p className="text-[13px] leading-[1.7] mt-2">{p.story}</p>
-            <div className="text-[12px] mt-2 opacity-70">Stack: {p.stack.join(', ')}</div>
+            {p.award && <div className="text-[13px] mt-2">Award: {p.award}</div>}
+            {p.stack.length > 0 && <div className="text-[12px] mt-2 opacity-70">Stack: {p.stack.join(', ')}</div>}
+            {p.links?.map((l) => <div key={l.href} className="text-[12px] opacity-70">{l.label}: {l.href}</div>)}
           </div>
         ))}
+      </Section>
+
+      <Section title="Awards">
+        <ul className="list-disc pl-5 space-y-1 text-[14px]">
+          {projects.filter((p) => p.award).map((p) => (
+            <li key={p.key}>{p.name}: {p.award}</li>
+          ))}
+        </ul>
       </Section>
 
       <Section title="Writing">
         <ul className="space-y-3">
           {articles.map((a) => (
             <li key={a.slug} className="text-[13px]">
-              <div className="font-medium">{a.title} ({a.publication}, {a.date})</div>
+              <div className="font-medium">{a.title} ({a.kind === 'pdf' ? 'Infographic' : a.publication}, {a.date})</div>
               <div className="opacity-80">{a.subtitle}</div>
               <div className="opacity-60">{a.url}</div>
+              {a.pdfUrl && <div className="opacity-60">PDF: https://pranavtech.me{a.pdfUrl}</div>}
             </li>
           ))}
         </ul>
@@ -124,7 +135,7 @@ export function MachineView() {
       </Section>
 
       <div className="mt-12 pt-6 border-t border-paper-rule text-[11px] opacity-60">
-        End of structured data. Generated 2026-05-01.
+        End of structured data. Updated 2026-12-23.
       </div>
     </main>
   )
