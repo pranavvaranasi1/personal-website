@@ -117,10 +117,12 @@ const BAYS: Bay[] = [
         <path d="M100 44 v96" stroke={steel} strokeWidth="2" opacity="0.5" {...stroke} />
         <path d="M86 44 l14 18 l14 -18" stroke={steel} strokeWidth="2" opacity="0.7" {...stroke} />
         <rect x="108" y="92" width="14" height="14" rx="2" fill="none" stroke={green} strokeWidth="2" />
-        <path d="M148 54 q18 6 12 34 q-6 24 12 34" stroke={green} strokeWidth="3.5" {...stroke} />
-        <circle cx="173" cy="128" r="10" fill="none" stroke={green} strokeWidth="3.5" />
-        <circle cx="173" cy="128" r="3.5" fill={green} />
-        <path d="M148 54 v-10" stroke={green} strokeWidth="3.5" {...stroke} />
+        <path d="M146 50 C146 82 164 90 164 104 C164 118 156 124 156 140" stroke={green} strokeWidth="3.5" {...stroke} />
+        <path d="M182 50 C182 82 164 90 164 104" stroke={green} strokeWidth="3.5" {...stroke} />
+        <circle cx="146" cy="46" r="4.5" fill={green} />
+        <circle cx="182" cy="46" r="4.5" fill={green} />
+        <circle cx="156" cy="152" r="12" fill={ink} stroke={green} strokeWidth="3.5" />
+        <circle cx="156" cy="152" r="4.5" fill={green} />
       </>
     ),
   },
