@@ -43,7 +43,7 @@ export function Nav() {
           </Link>
 
           {/* Desktop nav (md and up) */}
-          <nav className="hidden md:flex items-center gap-7 text-[13px] uppercase tracking-[0.18em]">
+          <nav className="hidden lg:flex items-center gap-7 text-[13px] uppercase tracking-[0.18em]">
             {links.map((l) => (
               <NavLink
                 key={l.to}
@@ -77,7 +77,7 @@ export function Nav() {
               type="button"
               onClick={() => setOpen(true)}
               aria-label="Open menu"
-              className="md:hidden text-bone-mute hover:text-ember transition-colors p-2 -mr-2"
+              className="lg:hidden text-bone-mute hover:text-ember transition-colors p-2 -mr-2"
             >
               <Menu size={22} strokeWidth={1.6} />
             </button>
@@ -95,7 +95,7 @@ export function Nav() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-50 md:hidden grain"
+            className="fixed inset-0 z-50 lg:hidden grain"
             style={{ background: 'oklch(0.13 0.012 280)' }}
           >
             {/* Top bar inside the overlay (mirrors the header) */}

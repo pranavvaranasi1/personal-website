@@ -2,7 +2,7 @@ import { profile } from '../data/profile'
 
 export function Footer() {
   return (
-    <footer className="gutter mt-32 pb-12 border-t border-ink-3 pt-10">
+    <footer className="gutter mt-32 pb-28 border-t border-ink-3 pt-10">
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
         <div className="font-display text-3xl md:text-4xl tracking-tight max-w-md text-balance">
           Want to talk?
